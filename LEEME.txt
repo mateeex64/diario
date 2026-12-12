@@ -1,0 +1,78 @@
+DIARIO DE MATÍAS (versión como Habit)
+=====================================
+
+Un cuaderno digital: secciones, páginas con renglones y todo lo que escribas
+se guarda solo, en el mismo dispositivo. No hay cuentas ni contraseñas.
+Funciona sin internet una vez abierto la primera vez.
+
+IMPORTANTE: cada dispositivo guarda su propio diario. Lo que escribís en el
+celu no aparece solo en la iPad. Para pasar páginas de un dispositivo a otro
+usás "Guardar copia" y "Restaurar copia" (más abajo).
+
+
+1) SUBIRLO A GITHUB (igual que Habit)
+-------------------------------------
+1. Entrá a github.com y tocá "New" para crear un repositorio nuevo.
+2. Nombre: diario   (público, "Public").
+3. Tocá "uploading an existing file" (o Add file → Upload files).
+4. Arrastrá TODO lo que hay dentro de esta carpeta, incluidas las carpetas
+   "fonts" e "icons" (no la carpeta entera: lo que tiene adentro).
+5. Abajo, tocá "Commit changes".
+6. Settings → Pages → en "Branch" elegí main y la carpeta "/ (root)" → Save.
+7. Esperá un minuto. Tu diario queda en:
+   https://mateeex64.github.io/diario/
+
+
+2) INSTALARLO EN CADA DISPOSITIVO
+---------------------------------
+Abrí el link en cada dispositivo:
+
+- Celu Android (Chrome): menú ⋮ → "Instalar app" (o "Agregar a la pantalla
+  principal").
+- iPad o iPhone (Safari): botón Compartir → "Añadir a pantalla de inicio".
+  Abrilo desde Safari, no desde otro navegador.
+- Computadora (Chrome o Edge): ícono de instalar a la derecha de la barra de
+  direcciones.
+
+Instalala en vez de usarla solo desde el navegador: en iPad y iPhone, Safari
+puede borrar los datos de los sitios que no se usan hace tiempo, y una app
+instalada no sufre eso.
+
+
+3) USARLO
+---------
+- Arriba están las secciones (Día a día, Ideas, Proyectos). Con el + agregás
+  las que quieras. Tocá la sección activa otra vez para cambiarle el nombre.
+- "Nueva página" abre una hoja nueva en esa sección. Las flechas pasan de una
+  página a otra.
+- El botón con las rayitas (arriba a la derecha) muestra todas las secciones.
+- En pantallas grandes (iPad apaisada, computadora) las secciones y las
+  páginas quedan en una columna a la izquierda.
+
+
+4) COPIA DE SEGURIDAD (y pasar páginas entre dispositivos)
+----------------------------------------------------------
+Abajo de todo (o en la lista de secciones) están:
+
+- "Guardar copia": descarga un archivo diario-matias-FECHA.json con todo el
+  diario. Guardalo en un lugar seguro (Drive, mail, lo que uses).
+- "Restaurar copia": elegís un archivo así y REEMPLAZA todo lo que hay en ese
+  dispositivo. Te pide confirmación antes.
+
+Para llevar tu diario del celu a la iPad: en el celu "Guardar copia", pasás el
+archivo a la iPad, y en la iPad "Restaurar copia".
+
+Conviene guardar una copia de vez en cuando. Debajo del botón dice cuándo fue
+la última.
+
+
+5) CUANDO CAMBIES ALGO DE LA APP
+--------------------------------
+Subí los archivos nuevos a GitHub (Add file → Upload files) y, si cambiaste
+algo, subí también el número de versión en sw.js (diario-local-v1 →
+diario-local-v2) para que los dispositivos se enteren. Tus páginas no se
+tocan: están guardadas en cada dispositivo, no en GitHub.
+
+
+NOTA: si ya escribiste algo en la versión de la web de Claude, eso no pasa solo
+a esta app. Copialo a mano.
