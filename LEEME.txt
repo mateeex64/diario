@@ -1,0 +1,88 @@
+DIARIO DE MATÍAS - app instalable con sincronización
+====================================================
+
+Es un cuaderno digital con secciones y páginas. Se instala como una app (igual
+que Habit) y lo que escribís en un dispositivo aparece en los otros. Funciona
+sin internet: guarda en el dispositivo y sincroniza cuando vuelve la conexión.
+
+La sincronización usa Firebase (de Google), gratis para este uso. Se arma una
+sola vez.
+
+
+PARTE 1 - Crear la cuenta de sincronización (Firebase)
+------------------------------------------------------
+1. Entrá a https://console.firebase.google.com con tu cuenta de Google.
+   Tocá "Crear un proyecto". Nombre: diario. Podés desactivar Google Analytics.
+
+2. Dentro del proyecto, tocá el ícono </> ("Web") para agregar una app web.
+   Ponele "diario". NO marques Firebase Hosting. Al terminar te muestra un
+   bloque que empieza con "const firebaseConfig = {". Copialo o dejá esa
+   pestaña abierta.
+
+3. Menú "Compilación" > Authentication > "Comenzar" > "Correo electrónico /
+   contraseña" > activar > Guardar.
+
+4. Menú "Compilación" > Firestore Database > "Crear base de datos".
+   Ubicación: southamerica-east1 (São Paulo). Modo: producción.
+
+5. En Firestore, pestaña "Reglas": borrá todo, pegá el contenido del archivo
+   firestore.rules (viene en esta carpeta) y tocá "Publicar".
+   Esto hace que cada persona entre solo a sus propios datos.
+
+
+PARTE 2 - Poner la configuración en la app
+------------------------------------------
+Elegí una de estas tres:
+
+A) La más fácil: pasale el bloque firebaseConfig a Claude y te devuelve esta
+   misma carpeta lista, sin que toques nada.
+
+B) Abrí config.js con el bloc de notas, reemplazá la línea
+   window.DIARIO_FIREBASE = null;   por el bloque con tus datos:
+   window.DIARIO_FIREBASE = { apiKey: "...", authDomain: "...", projectId: "...", storageBucket: "...", messagingSenderId: "...", appId: "..." };
+
+C) No tocar nada: la primera vez que abras la app en cada dispositivo te pide
+   pegar la configuración.
+
+
+PARTE 3 - Publicarla (igual que Habit)
+--------------------------------------
+1. En GitHub: "New repository". Nombre: diario. Público. Create.
+2. "uploading an existing file": arrastrá TODO el contenido de esta carpeta
+   (index.html, sw.js, y las carpetas icons, fonts y vendor) y tocá
+   "Commit changes".
+3. Settings > Pages > Source: "Deploy from a branch" > rama main, carpeta
+   / (root) > Save. En uno o dos minutos queda en:
+   https://TU-USUARIO.github.io/diario/
+
+
+PARTE 4 - Usarla
+----------------
+- Abrí el link. Tocá "Crear cuenta nueva" con un correo y una contraseña.
+  En los otros dispositivos entrás con ese mismo correo y contraseña.
+- Instalar:
+    Android (Chrome): menú de tres puntos > Instalar app.
+    iPad / iPhone (Safari): Compartir > Añadir a pantalla de inicio.
+    Compu (Chrome o Edge): ícono de instalar en la barra de direcciones.
+- Tocá el nombre de la sección activa para cambiarle el nombre.
+
+
+SI ALGO FALLA
+-------------
+- "Firestore no dejó leer / guardar": falta crear la base de datos (paso 4) o
+  publicar las reglas (paso 5).
+- "Falta activar el acceso con correo": paso 3.
+- "Falta autorizar este sitio": en Firebase, Authentication > Configuración >
+  Dominios autorizados > Agregar dominio: TU-USUARIO.github.io
+- Si subís archivos nuevos y no ves el cambio, cerrá y abrí la app dos veces.
+- Si dos dispositivos escriben la misma página al mismo tiempo, queda lo que
+  se guardó último.
+
+
+PRIVACIDAD
+----------
+Tu diario queda en tu propio proyecto de Firebase (Google). Las reglas hacen
+que solo tu cuenta pueda leerlo, pero no está cifrado de punta a punta.
+Opcional: cuando ya hayas creado tu cuenta, en Authentication > Configuración >
+Acciones del usuario podés desactivar "Habilitar creación (registro)" para
+que nadie más pueda crear cuentas en tu proyecto.
