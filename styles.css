@@ -32,6 +32,16 @@ svg{flex:none}
 .brand{font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .iconbtn{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0}
 
+.topbtns{display:flex;align-items:center}
+.trash{color:var(--muted)}
+.trash:hover{color:var(--danger)}
+dialog.confirm{width:min(360px,calc(100vw - 32px));border:0;border-radius:14px;padding:24px;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(30,36,48,.25)}
+dialog.confirm::backdrop{background:rgba(30,36,48,.4)}
+.confirm h2{margin:0 0 10px;font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.confirm p{margin:0 0 22px;font-size:14px;line-height:1.5;color:var(--muted)}
+.confirm .acts{display:flex;gap:10px;justify-content:flex-end}
+.btn{height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--edge);background:none;font-size:14px;font-weight:500}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
 .link{min-height:44px;padding:0;border:0;background:none;color:var(--accent);font-size:14px;font-weight:500;text-align:left}
 .link.muted{color:var(--muted);font-weight:400}
 
@@ -79,7 +89,8 @@ svg{flex:none}
 .sv-head h1{margin:0;font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.15}
 .sv-head span{font-size:14px;color:var(--muted)}
 .sv-list{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
-.sv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:14px max(24px,env(safe-area-inset-right,0px)) 14px max(24px,env(safe-area-inset-left,0px));border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;width:100%}
+.sv-item{display:flex;align-items:center;border-bottom:1px solid var(--rule);padding-right:max(8px,env(safe-area-inset-right,0px))}
+.sv-row{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:14px 8px 14px max(24px,env(safe-area-inset-left,0px));border:0;background:none;text-align:left}
 .sv-row svg{color:var(--muted)}
 .sv-info{display:flex;flex-direction:column;gap:4px;min-width:0}
 .sv-name{font-family:var(--serif);font-size:22px;line-height:1.2;overflow-wrap:anywhere}
@@ -97,7 +108,12 @@ svg{flex:none}
   .side{display:flex;flex-direction:column;gap:22px;flex:none;width:clamp(232px,26vw,288px);min-height:0;background:var(--side);border-right:1px solid var(--rule);padding:28px 12px 20px}
   .side .brand{padding:0 12px}
   .seclist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
-  .secrow{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:6px;background:none;font-size:15px;font-weight:500;text-align:left}
+  .secline{display:flex;align-items:center;border-radius:6px}
+  .secline.on{background:var(--active)}
+  .secline.on .secrow{font-weight:600}
+  .secline .trash{width:36px;height:36px;margin-right:4px;opacity:0}
+  .secline:hover .trash,.secline.on .trash,.secline .trash:focus-visible{opacity:1}
+  .secrow{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;flex:1;min-width:0;min-height:44px;padding:0 12px;border:0;border-radius:6px;background:none;font-size:15px;font-weight:500;text-align:left}
   .secrow.on{background:var(--active);font-weight:600}
   .secrow .nm{min-width:0;overflow-wrap:anywhere}
   .secrow .count{font-size:13px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}

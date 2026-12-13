@@ -8,7 +8,11 @@
   var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   var NS = 'http://www.w3.org/2000/svg';
-  var PATHS = { plus: '<path d="M12 5v14M5 12h14"/>', right: '<path d="M9.5 6l6 6-6 6"/>' };
+  var PATHS = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    right: '<path d="M9.5 6l6 6-6 6"/>',
+    trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/>'
+  };
   var ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
   var SAVE_ERR = 'No se pudo guardar en este dispositivo: no hay más espacio o el navegador lo bloquea. Guardá una copia ahora.';
   var DEFAULT_SECS = [
@@ -19,7 +23,7 @@
 
   var S = { sections: [], pages: [], cur: {}, sec: null, view: 'write', renaming: null };
   var errNote = '', acctNote = '', shown = null, installEvt = null, lastBackup = null, pendingImport = null;
-  var timers = new Map(), syncT = null;
+  var timers = new Map(), syncT = null, pendingDel = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -205,6 +209,56 @@
     renderAll();
     $('entry').focus();
   }
+  /* ---------- eliminar secciones ---------- */
+  function deleteSection(id) {
+    if (S.sections.length < 2) return;
+    var idx = S.sections.findIndex(function (x) { return x.id === id; });
+    if (idx < 0) return;
+    var pages = S.pages.filter(function (p) { return p.sec === id; });
+    pages.forEach(function (p) { clearTimeout(timers.get(p.id)); timers.delete(p.id); });
+    try {
+      pages.forEach(function (p) { localStorage.removeItem(P_PFX + p.id); });
+      localStorage.removeItem(S_PFX + id);
+    } catch (e) {}
+    S.pages = S.pages.filter(function (p) { return p.sec !== id; });
+    S.sections = S.sections.filter(function (x) { return x.id !== id; });
+    delete S.cur[id];
+    if (S.renaming === id) S.renaming = null;
+    if (S.sec === id) { var nx = S.sections[Math.min(idx, S.sections.length - 1)]; S.sec = nx ? nx.id : null; }
+    shown = null;
+    saveUi();
+    renderAll();
+  }
+  function askDelete(id) {
+    var s = S.sections.find(function (x) { return x.id === id; }); if (!s) return;
+    if (S.sections.length < 2) {
+      errNote = 'Tiene que quedar al menos una sección en tu diario.'; paintStatus();
+      setTimeout(function () { if (errNote.indexOf('Tiene que quedar') === 0) { errNote = ''; paintStatus(); } }, 4000);
+      return;
+    }
+    var all = secPages(id), n = all.filter(function (p) { return p.text.trim(); }).length;
+    pendingDel = id;
+    $('cfTitle').textContent = '¿Eliminar “' + s.name + '”?';
+    $('cfText').textContent = n
+      ? 'Se van a borrar la sección y sus ' + plural(all.length) + ' (' + n + ' con texto). Esto no se puede deshacer. Si dudás, guardá una copia antes.'
+      : 'La sección no tiene texto escrito. Se va a borrar junto con sus páginas.';
+    var d = $('confirm');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    $('cfNo').focus();
+  }
+  function closeConfirm() {
+    var d = $('confirm');
+    if (d.close) d.close(); else d.removeAttribute('open');
+    pendingDel = null;
+  }
+  function trashBtn(id, name, cls) {
+    return el('button', {
+      class: cls, type: 'button', 'aria-label': 'Eliminar la sección ' + name, title: 'Eliminar sección',
+      disabled: S.sections.length < 2,
+      onclick: function (e) { e.stopPropagation(); askDelete(id); }
+    }, icon('trash', 19, 1.6));
+  }
+
   function selectPage(id) { S.cur[S.sec] = id; saveUi(); renderAll(); }
   function go(d) {
     var s = curSection(), p = curPage(); if (!s || !p) return;
@@ -252,6 +306,7 @@
     });
     var on = box.querySelector('.tab.on');
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    $('delCur').disabled = S.sections.length < 2;
   }
 
   function renderSide() {
@@ -262,11 +317,13 @@
       if (S.renaming === s.id) {
         item.append(el('div', { class: 'secrow on' }, renamer(s, 'row-input'), el('span', { class: 'count' }, String(pages.length))));
       } else {
-        item.append(el('button', {
-          class: 'secrow' + (active ? ' on' : ''), type: 'button',
-          title: active ? 'Tocá de nuevo para cambiar el nombre' : null,
-          onclick: function () { onSectionClick(s.id); }
-        }, el('span', { class: 'nm' }, s.name), el('span', { class: 'count' }, String(pages.length))));
+        item.append(el('div', { class: 'secline' + (active ? ' on' : '') },
+          el('button', {
+            class: 'secrow', type: 'button',
+            title: active ? 'Tocá de nuevo para cambiar el nombre' : null,
+            onclick: function () { onSectionClick(s.id); }
+          }, el('span', { class: 'nm' }, s.name), el('span', { class: 'count' }, String(pages.length))),
+          trashBtn(s.id, s.name, 'iconbtn trash')));
       }
       if (active) {
         var wrap = el('div', { class: 'pages' }), seen = {};
@@ -290,13 +347,15 @@
     var rows = $('svRows'); rows.textContent = '';
     S.sections.forEach(function (s) {
       var n = secPages(s.id).length;
-      rows.append(el('button', {
-        class: 'sv-row', type: 'button',
-        onclick: function () { S.sec = s.id; S.view = 'write'; saveUi(); renderAll(); }
-      }, el('div', { class: 'sv-info' },
-        el('span', { class: 'sv-name' }, s.name),
-        el('span', { class: 'sv-meta' }, plural(n) + ' · ' + lastLabel(s.id))
-      ), icon('right', 20, 1.6)));
+      rows.append(el('div', { class: 'sv-item' },
+        el('button', {
+          class: 'sv-row', type: 'button',
+          onclick: function () { S.sec = s.id; S.view = 'write'; saveUi(); renderAll(); }
+        }, el('div', { class: 'sv-info' },
+          el('span', { class: 'sv-name' }, s.name),
+          el('span', { class: 'sv-meta' }, plural(n) + ' · ' + lastLabel(s.id))
+        ), icon('right', 20, 1.6)),
+        trashBtn(s.id, s.name, 'iconbtn trash')));
     });
     $('svTotal').textContent = plural(S.pages.length) + ' en total';
   }
@@ -472,6 +531,10 @@
     $('tabAdd').addEventListener('click', addSection);
     $('sideAdd').addEventListener('click', addSection);
     $('svAdd').addEventListener('click', addSection);
+    $('delCur').addEventListener('click', function () { var s = curSection(); if (s) askDelete(s.id); });
+    $('cfNo').addEventListener('click', closeConfirm);
+    $('cfYes').addEventListener('click', function () { var id = pendingDel; closeConfirm(); if (id) deleteSection(id); });
+    $('confirm').addEventListener('close', function () { pendingDel = null; });
     $('openSecs').addEventListener('click', function () { S.view = 'sections'; renderAll(); });
     $('svBack').addEventListener('click', function () { S.view = 'write'; renderAll(); });
     $('restoreFile').addEventListener('change', onRestoreFile);

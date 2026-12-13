@@ -1,6 +1,6 @@
 // Guarda la app en el dispositivo para que abra sin conexión.
 // Subí el número de versión cuando cambies archivos.
-var CACHE = 'diario-local-v1';
+var CACHE = 'diario-local-v2';
 var SHELL = [
   './',
   './index.html',
